@@ -23,7 +23,9 @@ function worker() {
             for (const request of requests) {
               const url = new URL(request.url);
               assert.ok(url.href.startsWith(scope));
-              const file = url.pathname.slice(new URL(scope).pathname.length);
+              assert.equal(request.redirect, 'error');
+              assert.notEqual(url.href, scope + 'index.html');
+              const file = url.pathname.slice(new URL(scope).pathname.length) || 'index.html';
               assert.ok(read(file).length);
               cache.set(url.href, file);
             }

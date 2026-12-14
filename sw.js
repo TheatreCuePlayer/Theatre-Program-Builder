@@ -1,5 +1,5 @@
 // Generated shell list and revision. Refresh with node scripts/shell.mjs.
-const REVISION = 'ad0ac3f9aaf3c1d5';
+const REVISION = '7f26afd0879b9d7d';
 const SHELL = [
   "index.html",
   "css/app.css",
@@ -58,7 +58,9 @@ const SHELL = [
 const scope = self.registration.scope;
 const prefix = 'tpb:' + scope + ':';
 const cacheName = prefix + REVISION;
-const files = new Set(SHELL.map(path => new URL(path, scope).href));
+// Static hosts may redirect /index.html to the directory URL. Request the
+// canonical directory so we can still reject login redirects on every asset.
+const files = new Set(SHELL.map(path => path === 'index.html' ? scope : new URL(path, scope).href));
 const index = new URL('index.html', scope).href;
 
 self.addEventListener('install', event => {
@@ -82,7 +84,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
-  const key = url.href === scope ? index : url.href;
+  const key = url.href === index ? scope : url.href;
   if (!files.has(key)) return;
   // Always honor HTTP responses, including access denials. Only fall back on
   // network failure. No runtime caching of show URLs, photos, or user input.
