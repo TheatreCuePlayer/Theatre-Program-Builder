@@ -20,6 +20,9 @@ Then open <http://localhost:8770/index.html>.
 
 ## Features
 
+- **Appearance** — Use the half-circle in the toolbar to choose System (default),
+  Light, or Dark. The choice is saved in this browser separately from the show.
+  Preview pages, printed programs and exported cards keep their original colors.
 - **Sidebar form** — Show Info, Director's Note, Cast List (no photos), Musical
   Numbers / Songs, Who's Who (photo + bio for everyone, reorderable ▲▼), Creative Team,
   Management, Production Crew (one category → many names), QR Codes, Production Notes,
@@ -47,6 +50,7 @@ Then open <http://localhost:8770/index.html>.
 | `index.html` | shell: sidebar, preview, board, cards rail |
 | `css/app.css` | on-screen chrome + page/card typography |
 | `css/print.css` | `@page`, imposition sheets, print-only rules |
+| `js/appearance.js`, `css/appearance.css` | toolbar preference and editor-only dark mode |
 | `js/state.js` | data model, autosave, JSON import/export |
 | `js/render.js` | doc → section cards + flow blocks |
 | `js/pagination.js` | measurement-based auto page breaks |
