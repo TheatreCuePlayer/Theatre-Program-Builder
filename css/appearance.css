@@ -1,0 +1,47 @@
+/* Only the editor changes appearance. Keep shared paper and card colors on :root. */
+@media screen {
+  #app .editor-toolbar { flex-wrap:wrap; }
+  .appearance {
+    display:inline-flex; align-items:center; gap:6px; padding:0 8px;
+    border:1px solid var(--line); border-radius:8px; font-size:13px;
+  }
+  #appearance { padding:6px 0; color:inherit; background:transparent; cursor:pointer; }
+  .appearance:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+
+  [data-appearance="dark"] #app { background:#0b1120; }
+  [data-appearance="dark"] :is(.editor-toolbar, #sidebar, #board, .rail-head) {
+    color-scheme:dark;
+    --ink:#f1f5f9; --muted:#b6c3d5; --line:#405069; --accent:#c4b5fd;
+    color:var(--ink); accent-color:var(--accent);
+  }
+  [data-appearance="dark"] :is(.editor-toolbar, #sidebar, #cards-rail) {
+    background:#111827; border-color:#405069;
+  }
+  [data-appearance="dark"] .editor-toolbar h1 { color:var(--ink); }
+  [data-appearance="dark"] #sidebar .row-move button,
+  [data-appearance="dark"] #app :is(.grp, .seg-btn.is-active, .btn-ghost, .appearance, .board-page, .rail-head, .mini-btn) {
+    background:#1e293b; color:var(--ink);
+  }
+  [data-appearance="dark"] #app :is(.seg, .page-margins, .cover-opts, .ww-ctrls, .img-thumb) {
+    background:#111827;
+  }
+  [data-appearance="dark"] #sidebar .row-move button:not(:disabled):hover,
+  [data-appearance="dark"] #app :is(.btn-ghost, .mini-btn):hover {
+    background:#334155; border-color:var(--accent); color:var(--ink);
+  }
+  [data-appearance="dark"] #app .btn-primary { color:#1e103e; }
+  [data-appearance="dark"] #sidebar .fld {
+    color:var(--ink); background:#0f172a; border-color:#546681;
+  }
+  [data-appearance="dark"] #sidebar .fld::placeholder { color:#94a3b8; }
+  [data-appearance="dark"] #sidebar .list-row { border-color:var(--line); }
+  [data-appearance="dark"] #sidebar :is(.sub-note, .empty-hint) { color:var(--muted); }
+  [data-appearance="dark"] #app :is(.row-del, .board-del):hover { color:#fca5a5; }
+  [data-appearance="dark"] #board .board-chip {
+    background:#352663; color:#ede9fe; border-color:#8063bd;
+  }
+  [data-appearance="dark"] #board .board-dropzone.over { background:#2e2250; }
+  [data-appearance="dark"] #cards-rail > h2 { color:#b6c3d5; }
+  [data-appearance="dark"] #cards-rail .rail-item { border-color:#405069; }
+  [data-appearance="dark"] #toast { background:#e2e8f0; color:#0f172a; }
+}
