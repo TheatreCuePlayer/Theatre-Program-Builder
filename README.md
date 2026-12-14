@@ -24,7 +24,7 @@ Then open <http://localhost:8770/index.html>.
   Numbers / Songs, Who's Who (photo + bio for everyone, reorderable ▲▼), Creative Team,
   Management, Production Crew (one category → many names), QR Codes, Production Notes,
   Acknowledgments, Back Page. Every field autosaves to `localStorage`.
-- **Photos** are linked by URL (kept out of the JSON so files stay small); each has a
+- **Photos** can be uploaded (embedded in the JSON) or linked by URL. Each has a
   fixed print box so pagination height is deterministic even before the image loads.
 - **QR codes** render as crisp inline **SVG** (vector — sharp at any print DPI), each
   with a label, link, and optional caption.
@@ -55,11 +55,34 @@ Then open <http://localhost:8770/index.html>.
 | `js/export.js` | `html-to-image` SVG / 300-DPI PNG |
 | `js/main.js` | wiring |
 
+## Offline use
+
+Serve this directory as static files, including the service worker. No package install or build
+is required. On HTTPS or localhost, visit while connected and wait for **Editor ready offline**.
+Then reopen the same URL in the same browser. The local editor, fonts, QR generation, printing
+and card export can work without a connection. Upload photos to embed them and save a JSON
+copy before leaving. Site data can be cleared or evicted by the browser.
+
+The worker tries the network first. Only the listed editor files are available as a fallback
+on a network failure. It never adds project files, linked images or query results to the cache.
+Hosted shows and linked images still need a connection. A device can retain the static editor
+after signing out, so omit sw.js on deployments that must restrict offline use.
+
+### Maintaining static assets
+
+- The small layout stylesheet in css/utilities.css replaces Tailwind Play CDN.
+- css/fonts.css uses local Latin WOFF2 faces for all 19 families. Other scripts fall back
+  to installed fonts. Run `python3 scripts/refresh-fonts.py` to reproduce the files and notices.
+- `node scripts/refresh-js.mjs` rebuilds the two browser libraries from pinned sources
+  and checks input and output digests. These refresh commands need network access.
+- After changing app assets run `node scripts/shell.mjs` and commit the updated sw.js.
+  Verify with `node scripts/shell.mjs --check` and `node --test tests/offline.test.mjs` (Node 20+).
+  To check offline behavior, load the site in a new browser profile, wait for readiness,
+  go offline, reload, edit a title and switch fonts. Check an uploaded photo, a QR card,
+  the assembly board and print preview. Return online to check hosted shows.
+
 ## Notes & caveats
 
-- **Tailwind is used only for app chrome**, never inside the printable pages (those use
-  absolute `in`/`pt` units). Page-size classes are named `pg-half` / `pg-full` to avoid a
-  collision with Tailwind's built-in `size-full` utility.
 - **PNG/SVG export** uses `html-to-image` (SVG `<foreignObject>`). The first export after
   load pays a one-time font-embedding cost (a "Rendering…" toast shows meanwhile); later
   exports are ~1–2s. `foreignObject`→PNG can drop fonts/images in Safari.
@@ -68,10 +91,11 @@ Then open <http://localhost:8770/index.html>.
   exporting a card that contains cross-origin photos (i.e. the Who's Who card) taints the
   canvas and the PNG/SVG export will fail for photo hosts that don't send CORS headers.
   Printing is unaffected. Host photos on a CORS-enabled URL if you need that card exported.
-- **QR codes** are generated with `qrcode-generator` (CDN).
+- **QR codes** are generated with `qrcode-generator` (local bundle).
 - **Copy PNG** uses the async clipboard when available and falls back to a file download.
 
 ## License
 
-[MIT](LICENSE) © Theatre Cue Player. The three bundled dependencies (Tailwind,
-html-to-image, qrcode-generator) are all MIT-licensed CDN scripts.
+[MIT](LICENSE) © Theatre Cue Player. The local browser libraries are MIT licensed.
+See [html-to-image](vendor/LICENSE.html-to-image.txt), [qrcode-generator](vendor/LICENSE.qrcode.txt)
+and the [font notices and SIL Open Font License](fonts/LICENSES.txt).

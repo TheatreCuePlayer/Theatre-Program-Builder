@@ -4,11 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Theatre Program Builder</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="vendor/html-to-image.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/print.css">
 </head>
@@ -22,7 +21,8 @@
       <div class="mr-2">
         <h1 class="font-semibold text-slate-900 leading-tight">Theatre&nbsp;Program&nbsp;Builder</h1>
         <!-- build-stamp: bump on every commit so a reload confirms the deploy landed -->
-        <div id="build-stamp" class="build-stamp" title="When this published version was last updated">Updated 2026-09-19 · 12:52 PM CDT</div>
+        <div id="build-stamp" class="build-stamp" title="When this published version was last updated">Local assets · v1</div>
+        <span id="offline-status" role="status"></span>
       </div>
 
       <!-- Size toggle -->
@@ -76,6 +76,7 @@
   <div id="toast" class="toast" role="status"></div>
 
   <!-- ?v bump on each deploy = a visible version + guaranteed-fresh entry module -->
-  <script type="module" src="js/main.js?v=20260919-1252"></script>
+  <script type="module" src="js/main.js?v=local-1"></script>
+  <script type="module" src="js/offline.js"></script>
 </body>
 </html>

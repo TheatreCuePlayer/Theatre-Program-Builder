@@ -645,8 +645,7 @@ async function guardExport(fn) {
   try { const r = await fn(); if (typeof r === 'string' && r !== 'clipboard') {} } catch (e) { toast('Export failed: ' + e.message); }
 }
 
-// Inject the typography <style>/<link>; when the font set changed, re-measure once the
-// webfonts finish loading so auto-pagination reflects their real metrics.
+// Apply typography before measuring the pages.
 function applyAndReflow() {
   // Uniform Who's Who photo size (portrait 4:5), applied via CSS vars so it reaches the
   // preview, print, and card export together.
@@ -663,10 +662,7 @@ function applyAndReflow() {
   document.documentElement.style.setProperty('--page-mv', (isNaN(mv) ? 0.5 : mv) + 'in');
   document.documentElement.style.setProperty('--page-mh', (isNaN(mh) ? 0.55 : mh) + 'in');
 
-  const fontsChanged = applyTypography(State.doc);
-  if (fontsChanged && document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => refreshPreview());
-  }
+  applyTypography(State.doc);
 }
 
 function refreshAll() { applyAndReflow(); refreshPreview(); refreshCards(); }
@@ -823,3 +819,10 @@ setTimeout(() => {
   const c = document.querySelector('#cards-list .section-card');
   if (c && libReady()) window.htmlToImage.toSvg(c, { width: 8, height: 8 }).catch(() => {});
 }, 1200);
+
+// Local fonts still load asynchronously. Measure again after layout has requested
+// the active faces, including the default faces on first load.
+document.fonts?.addEventListener('loadingdone', () => {
+  refreshPreview();
+  refreshCards();
+});
