@@ -1,7 +1,4 @@
-// typography.js — turn doc.styles into ONE injected <style> block + a dynamic Google
-// Fonts <link>. Because both live in <head>, the rules cover screen preview, print, and
-// per-card PNG/SVG export (html-to-image inlines computed styles) with no extra wiring.
-//
+// Font faces are declared in css/fonts.css. Apply the selected styles to preview, print and exports.
 // Model:
 //   doc.styles.roles[roleKey]              -> global style for a text role
 //   doc.styles.sections[sectionId][roleKey]-> per-section override (higher specificity)
@@ -54,31 +51,31 @@ const SECTION_ROLES = {
   backPage: ['heading', 'body'],
 };
 
-// Curated Google Fonts. `google` is the css2 family spec; `stack` is the CSS font stack.
+// Keep IDs stable for previously saved projects.
 const FONTS = [
   // Serif
-  { id: 'cormorant',   label: 'Cormorant Garamond', kind: 'serif', stack: "'Cormorant Garamond', Georgia, serif", google: 'Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600' },
-  { id: 'ebgaramond',  label: 'EB Garamond',        kind: 'serif', stack: "'EB Garamond', Georgia, serif",         google: 'EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600' },
-  { id: 'playfair',    label: 'Playfair Display',   kind: 'serif', stack: "'Playfair Display', Georgia, serif",    google: 'Playfair+Display:ital,wght@0,400;0,700;1,400;1,700' },
-  { id: 'baskerville', label: 'Libre Baskerville',  kind: 'serif', stack: "'Libre Baskerville', Georgia, serif",   google: 'Libre+Baskerville:ital,wght@0,400;0,700;1,400' },
-  { id: 'merriweather',label: 'Merriweather',       kind: 'serif', stack: "'Merriweather', Georgia, serif",        google: 'Merriweather:ital,wght@0,400;0,700;1,400;1,700' },
-  { id: 'lora',        label: 'Lora',               kind: 'serif', stack: "'Lora', Georgia, serif",                google: 'Lora:ital,wght@0,400;0,600;0,700;1,400;1,600' },
-  { id: 'crimson',     label: 'Crimson Pro',        kind: 'serif', stack: "'Crimson Pro', Georgia, serif",         google: 'Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600' },
+  { id: 'cormorant',   label: 'Cormorant Garamond', kind: 'serif', stack: "'Cormorant Garamond', Georgia, serif" },
+  { id: 'ebgaramond',  label: 'EB Garamond',        kind: 'serif', stack: "'EB Garamond', Georgia, serif" },
+  { id: 'playfair',    label: 'Playfair Display',   kind: 'serif', stack: "'Playfair Display', Georgia, serif" },
+  { id: 'baskerville', label: 'Libre Baskerville',  kind: 'serif', stack: "'Libre Baskerville', Georgia, serif" },
+  { id: 'merriweather',label: 'Merriweather',       kind: 'serif', stack: "'Merriweather', Georgia, serif" },
+  { id: 'lora',        label: 'Lora',               kind: 'serif', stack: "'Lora', Georgia, serif" },
+  { id: 'crimson',     label: 'Crimson Pro',        kind: 'serif', stack: "'Crimson Pro', Georgia, serif" },
   // Sans
-  { id: 'inter',       label: 'Inter',              kind: 'sans',  stack: "'Inter', system-ui, sans-serif",        google: 'Inter:wght@400;500;600;700' },
-  { id: 'sourcesans',  label: 'Source Sans 3',      kind: 'sans',  stack: "'Source Sans 3', system-ui, sans-serif",google: 'Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400' },
-  { id: 'montserrat',  label: 'Montserrat',         kind: 'sans',  stack: "'Montserrat', system-ui, sans-serif",   google: 'Montserrat:ital,wght@0,400;0,600;0,700;1,400' },
-  { id: 'raleway',     label: 'Raleway',            kind: 'sans',  stack: "'Raleway', system-ui, sans-serif",      google: 'Raleway:ital,wght@0,400;0,600;0,700;1,400' },
-  { id: 'worksans',    label: 'Work Sans',          kind: 'sans',  stack: "'Work Sans', system-ui, sans-serif",    google: 'Work+Sans:ital,wght@0,400;0,600;0,700;1,400' },
-  { id: 'poppins',     label: 'Poppins',            kind: 'sans',  stack: "'Poppins', system-ui, sans-serif",      google: 'Poppins:ital,wght@0,400;0,600;0,700;1,400' },
-  { id: 'nunitosans',  label: 'Nunito Sans',        kind: 'sans',  stack: "'Nunito Sans', system-ui, sans-serif",  google: 'Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400' },
+  { id: 'inter',       label: 'Inter',              kind: 'sans',  stack: "'Inter', system-ui, sans-serif" },
+  { id: 'sourcesans',  label: 'Source Sans 3',      kind: 'sans',  stack: "'Source Sans 3', system-ui, sans-serif" },
+  { id: 'montserrat',  label: 'Montserrat',         kind: 'sans',  stack: "'Montserrat', system-ui, sans-serif" },
+  { id: 'raleway',     label: 'Raleway',            kind: 'sans',  stack: "'Raleway', system-ui, sans-serif" },
+  { id: 'worksans',    label: 'Work Sans',          kind: 'sans',  stack: "'Work Sans', system-ui, sans-serif" },
+  { id: 'poppins',     label: 'Poppins',            kind: 'sans',  stack: "'Poppins', system-ui, sans-serif" },
+  { id: 'nunitosans',  label: 'Nunito Sans',        kind: 'sans',  stack: "'Nunito Sans', system-ui, sans-serif" },
   // Display / title
-  { id: 'cinzel',      label: 'Cinzel',             kind: 'display', stack: "'Cinzel', Georgia, serif",            google: 'Cinzel:wght@400;600;700' },
-  { id: 'oswald',      label: 'Oswald',             kind: 'display', stack: "'Oswald', system-ui, sans-serif",     google: 'Oswald:wght@400;500;600;700' },
-  { id: 'bebas',       label: 'Bebas Neue',         kind: 'display', stack: "'Bebas Neue', Impact, sans-serif",    google: 'Bebas+Neue' },
+  { id: 'cinzel',      label: 'Cinzel',             kind: 'display', stack: "'Cinzel', Georgia, serif" },
+  { id: 'oswald',      label: 'Oswald',             kind: 'display', stack: "'Oswald', system-ui, sans-serif" },
+  { id: 'bebas',       label: 'Bebas Neue',         kind: 'display', stack: "'Bebas Neue', Impact, sans-serif" },
   // Script
-  { id: 'greatvibes',  label: 'Great Vibes (script)', kind: 'script', stack: "'Great Vibes', cursive",            google: 'Great+Vibes' },
-  { id: 'dancing',     label: 'Dancing Script',     kind: 'script', stack: "'Dancing Script', cursive",           google: 'Dancing+Script:wght@400;600;700' },
+  { id: 'greatvibes',  label: 'Great Vibes (script)', kind: 'script', stack: "'Great Vibes', cursive" },
+  { id: 'dancing',     label: 'Dancing Script',     kind: 'script', stack: "'Dancing Script', cursive" },
 ];
 const FONT_BY_ID = Object.fromEntries(FONTS.map(f => [f.id, f]));
 
@@ -172,18 +169,6 @@ function buildCSS(doc) {
 // Section ids are our own slugs / custom uids, but escape defensively for the attr selector.
 function cssEscape(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
-// Every font id referenced anywhere in the doc's styles.
-function usedFontIds(doc) {
-  const ids = new Set();
-  const scan = (m) => { for (const s of Object.values(m || {})) if (s && s.font) ids.add(s.font); };
-  scan(doc.styles && doc.styles.roles);
-  for (const roleMap of Object.values((doc.styles && doc.styles.sections) || {})) scan(roleMap);
-  return [...ids].filter(id => FONT_BY_ID[id]);
-}
-
-/* ---------------------------- DOM application ---------------------------- */
-let lastFontHref = '';
-
 function applyTypography(doc) {
   let styleEl = document.getElementById('tpb-typography');
   if (!styleEl) {
@@ -192,21 +177,6 @@ function applyTypography(doc) {
     document.head.appendChild(styleEl); // after app.css -> wins on equal specificity
   }
   styleEl.textContent = buildCSS(doc);
-
-  // Rebuild the dynamic fonts link only when the set actually changed.
-  const ids = usedFontIds(doc);
-  const href = ids.length
-    ? 'https://fonts.googleapis.com/css2?' + ids.map(id => 'family=' + FONT_BY_ID[id].google).join('&') + '&display=swap'
-    : '';
-  if (href !== lastFontHref) {
-    lastFontHref = href;
-    let link = document.getElementById('tpb-fonts');
-    if (!href) { if (link) link.remove(); return false; }
-    if (!link) { link = document.createElement('link'); link.id = 'tpb-fonts'; link.rel = 'stylesheet'; document.head.appendChild(link); }
-    link.href = href;
-    return true; // fonts changed — caller may want to re-measure once they load
-  }
-  return false;
 }
 
 export { ROLES, ROLE_BY_KEY, SECTION_ROLES, FONTS, SIZE_OPTIONS, blankStyles, migrateStyles, applyTypography };

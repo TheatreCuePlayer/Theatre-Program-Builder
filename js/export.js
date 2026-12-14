@@ -1,5 +1,5 @@
 // export.js — Download SVG / Copy PNG (300 DPI) for a single section card.
-// Uses the global `htmlToImage` (html-to-image UMD from CDN). Cards are laid out in
+// Uses the global `htmlToImage` (local html-to-image bundle). Cards are laid out in
 // CSS pixels at 96dpi, so a 300-DPI raster needs pixelRatio = 300/96.
 const DPI = 300;
 const PIXEL_RATIO = DPI / 96;
